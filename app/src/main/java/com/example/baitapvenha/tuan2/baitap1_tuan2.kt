@@ -1,4 +1,4 @@
-package com.example.baitapvenha
+package com.example.baitapvenha.tuan2
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
