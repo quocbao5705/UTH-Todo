@@ -1,4 +1,4 @@
-package com.example.baitapvenha.ui.theme
+package com.example.baitapvenha.tuan4.theme
 
 import androidx.compose.ui.graphics.Color
 

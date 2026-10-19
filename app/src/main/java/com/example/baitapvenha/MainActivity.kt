@@ -4,7 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.baitapvenha.ui.theme.BaitapvenhaTheme
+import com.example.baitapvenha.tuan4.BaiTap2Tuan4Screen
+import com.example.baitapvenha.tuan4.BaiTap3Tuan4Screen
+import com.example.baitapvenha.tuan4.theme.BaitapvenhaTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -12,8 +14,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             BaitapvenhaTheme {
-                // Gọi màn hình Bài 1 ra đây
-                BaiTap4Screen()
+                // Gọi chạy Bài 2 Tuần 4
+                BaiTap3Tuan4Screen()
             }
         }
     }
