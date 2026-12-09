@@ -1,3 +1,5 @@
 <resources>
-    <string name="app_name">UTH todo</string>
+    <string name="app_name">UTH Todo</string>
+    <string name="reminder_channel_name">Nhắc việc</string>
+    <string name="push_channel_name">Thông báo chung</string>
 </resources>
