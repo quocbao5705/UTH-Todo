@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import com.example.uthtodo.UthTodoApp
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -34,14 +38,23 @@ import com.example.uthtodo.ui.screens.home.HomeScreen
 import com.example.uthtodo.ui.screens.home.HomeViewModel
 import com.example.uthtodo.ui.screens.list.TaskListScreen
 import com.example.uthtodo.ui.screens.list.TaskListViewModel
+import com.example.uthtodo.ui.screens.notifications.NotificationsScreen
+import com.example.uthtodo.ui.screens.notifications.NotificationsViewModel
 import com.example.uthtodo.ui.screens.onboarding.OnboardingScreen
+import com.example.uthtodo.ui.screens.permissions.PermissionsScreen
 import com.example.uthtodo.ui.screens.profile.ProfileScreen
 import com.example.uthtodo.ui.screens.profile.ProfileViewModel
 import com.example.uthtodo.ui.screens.splash.SplashScreen
 import com.example.uthtodo.ui.screens.splash.SplashViewModel
 
 @Composable
-fun AppNavHost(navController: NavHostController = rememberNavController()) {
+fun AppNavHost(
+    navController: NavHostController = rememberNavController(),
+    openTaskId: Int? = null,
+    onTaskOpened: () -> Unit = {},
+) {
+    val container = (LocalContext.current.applicationContext as UthTodoApp).container
+    val unread by container.notificationRepository.unreadCount.collectAsState(initial = 0)
     val backStack by navController.currentBackStackEntryAsState()
     val destination = backStack?.destination
     val currentTab = MainTab.entries.firstOrNull { tab -> destination?.hasRoute(tab.route::class) == true }
@@ -54,6 +67,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                     selected = currentTab,
                     onSelect = { navController.navigateToTab(it) },
                     onAdd = { navController.navigate(Route.TaskEdit()) },
+                    unreadCount = unread,
                 )
             }
         }
@@ -66,6 +80,15 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             startGraph(navController)
             authGraph(navController)
             mainGraph(navController)
+        }
+    }
+
+    // Bấm vào thông báo nhắc việc -> mở thẳng Chi tiết công việc (khi đã vào tới Trang chủ)
+    val onMainScreen = currentTab != null
+    LaunchedEffect(openTaskId, onMainScreen) {
+        if (openTaskId != null && openTaskId >= 0 && onMainScreen) {
+            navController.navigate(Route.TaskDetail(openTaskId))
+            onTaskOpened()
         }
     }
 }
@@ -100,8 +123,15 @@ private fun NavGraphBuilder.startGraph(navController: NavHostController) {
 
 /** Đăng nhập, đăng ký, quên mật khẩu (4 màn truyền dữ liệu qua route) và hồ sơ. */
 private fun NavGraphBuilder.authGraph(navController: NavHostController) {
+    // Đăng nhập xong -> màn xin quyền (chỉ hiện lần đầu) -> Trang chủ
     val goHome: () -> Unit = {
-        navController.navigate(Route.Home) { popUpTo(0) { inclusive = true } }
+        navController.navigate(Route.Permissions) { popUpTo(0) { inclusive = true } }
+    }
+    composable<Route.Permissions> {
+        val c = (LocalContext.current.applicationContext as UthTodoApp).container
+        PermissionsScreen(c.settingsStore, onDone = {
+            navController.navigate(Route.Home) { popUpTo(0) { inclusive = true } }
+        })
     }
     composable<Route.Login> {
         LoginScreen(
@@ -161,7 +191,7 @@ private fun NavGraphBuilder.mainGraph(navController: NavHostController) {
 
     composable<Route.Home> {
         val vm: HomeViewModel = viewModel(factory = appViewModelFactory { c ->
-            HomeViewModel(c.taskRepository, c.authRepository)
+            HomeViewModel(c.taskRepository, c.authRepository, c.notificationRepository.unreadCount)
         })
         HomeScreen(
             viewModel = vm,
@@ -184,7 +214,15 @@ private fun NavGraphBuilder.mainGraph(navController: NavHostController) {
         })
         TaskListScreen(viewModel = vm, onOpenTask = openTask, onAddTask = addTask)
     }
-    composable<Route.Notifications> { PlaceholderScreen("Thông báo") }
+    composable<Route.Notifications> {
+        val vm: NotificationsViewModel = viewModel(factory = appViewModelFactory { c -> NotificationsViewModel(c.notificationRepository) })
+        NotificationsScreen(
+            viewModel = vm,
+            onOpenTask = openTask,
+            onAddTask = addTask,
+            onOpenSettings = { navController.navigateToTab(MainTab.SETTINGS) },
+        )
+    }
     composable<Route.Settings> { PlaceholderScreen("Cài đặt") }
 
     composable<Route.TaskDetail> { entry ->

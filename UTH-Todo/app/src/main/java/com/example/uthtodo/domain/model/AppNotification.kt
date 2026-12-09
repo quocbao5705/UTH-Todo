@@ -22,7 +22,7 @@ sealed class AppNotification {
         override val key = "due_${task.id}_${task.dueAt}"
         override val time: LocalDateTime = task.dueAt.minusMinutes(15)
         override val title = "Sắp đến hạn"
-        override val message = "${task.title} lúc ${task.time}."
+        override val message = "${task.title} lúc ${"%02d:%02d".format(task.time.hour, task.time.minute)}."
         override val kind = NotificationKind.DUE_SOON
         override val taskId: Int = task.id
     }
@@ -46,7 +46,8 @@ sealed class AppNotification {
 
     class Reminder(private val task: Task) : AppNotification() {
         override val key = "remind_${task.id}_${task.date}"
-        override val time: LocalDateTime = task.dueAt.minusDays(1)
+        /** Nhắc từ 8 giờ sáng hôm trước. */
+        override val time: LocalDateTime = task.date.minusDays(1).atTime(8, 0)
         override val title = "Nhắc việc"
         override val message = "${task.title} vào ${task.date.dayOfMonth}/${task.date.monthValue}."
         override val kind = NotificationKind.REMINDER

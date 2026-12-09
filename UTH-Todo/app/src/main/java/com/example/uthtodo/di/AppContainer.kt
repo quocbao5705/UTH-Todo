@@ -10,6 +10,8 @@ import com.example.uthtodo.data.firebase.FirebaseAppAnalytics
 import com.example.uthtodo.data.firebase.FirebaseSetup
 import com.example.uthtodo.data.firebase.FirestoreTaskStore
 import com.example.uthtodo.data.local.SettingsStore
+import com.example.uthtodo.data.notification.NotificationRepository
+import com.example.uthtodo.data.notification.ReminderScheduler
 import com.example.uthtodo.data.remote.ApiClient
 import com.example.uthtodo.data.task.DefaultTaskRepository
 import com.example.uthtodo.data.task.LocalTaskStore
@@ -46,10 +48,16 @@ class AppContainer(context: Context) {
         if (firebaseEnabled && !user.uid.startsWith("local_")) FirestoreTaskStore(user.uid)
         else LocalTaskStore(appContext, user.uid)
 
+    /** Đặt lịch nhắc việc (WorkManager) mỗi khi công việc được lưu. */
+    val reminderScheduler = ReminderScheduler(appContext)
+
     val taskRepository: TaskRepository = DefaultTaskRepository(
         api = ApiClient.create(),
         authRepository = authRepository,
         storeFactory = ::createStore,
         appScope = appScope,
+        listener = reminderScheduler,
     )
+
+    val notificationRepository = NotificationRepository(taskRepository, settingsStore, appScope)
 }
