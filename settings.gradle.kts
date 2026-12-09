@@ -22,6 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Baitapvenha"
+rootProject.name = "UTH todo"
 include(":app")
- 
