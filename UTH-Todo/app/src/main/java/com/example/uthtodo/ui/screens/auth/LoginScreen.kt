@@ -72,8 +72,8 @@ fun LoginScreen(
         }
     }
     // Lỗi -> hiện thông báo lỗi
-    LaunchedEffect(state.error) {
-        state.error?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+    LaunchedEffect(state.errorToast) {
+        state.errorToast?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show(); viewModel.consumeErrorToast() }
     }
 
     Column(

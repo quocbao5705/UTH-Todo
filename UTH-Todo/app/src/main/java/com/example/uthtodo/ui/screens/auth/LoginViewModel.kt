@@ -24,6 +24,8 @@ data class LoginUiState(
     val passwordError: String? = null,
     /** Lỗi đăng nhập -> màn hình hiện thông báo lỗi. */
     val error: String? = null,
+    /** Thông báo lỗi dạng Toast, chỉ hiện 1 lần (dòng [error] thì vẫn giữ trên màn hình). */
+    val errorToast: String? = null,
     /** Đăng nhập thành công -> màn hình hiện thông báo và vào Trang chủ. */
     val successMessage: String? = null,
 )
@@ -43,6 +45,7 @@ class LoginViewModel(
     fun toggleEmailForm() = _state.update { it.copy(showEmailForm = !it.showEmailForm, error = null) }
     fun clearError() = _state.update { it.copy(error = null) }
     fun consumeSuccess() = _state.update { it.copy(successMessage = null) }
+    fun consumeErrorToast() = _state.update { it.copy(errorToast = null) }
 
     fun signInWithEmail() {
         val s = _state.value
@@ -71,7 +74,7 @@ class LoginViewModel(
                     else "Đăng nhập thành công. Chào ${user.displayName}!"
                     _state.update { it.copy(loading = null, successMessage = msg) }
                 }
-                .onFailure { e -> _state.update { it.copy(loading = null, error = authErrorMessage(e)) } }
+                .onFailure { e -> val msg = authErrorMessage(e); _state.update { it.copy(loading = null, error = msg, errorToast = msg) } }
         }
     }
 }
