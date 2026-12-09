@@ -54,7 +54,9 @@ class FirebaseAuthRepository(
         val mail = email.orEmpty()
         val name = displayName?.takeIf { it.isNotBlank() }
             ?: if (provider == AuthProvider.GUEST) "Khách" else mail.substringBefore('@')
-        return UserProfile(uid, name, if (provider == AuthProvider.GUEST) "Chưa liên kết tài khoản" else mail, photoUrl?.toString(), provider)
+        // Ảnh lưu trên máy (khi chưa tải lên được Firebase Storage) được ưu tiên hiển thị
+        val photo = LocalAuthRepository.findAvatarFile(appContext, uid) ?: photoUrl?.toString()
+        return UserProfile(uid, name, if (provider == AuthProvider.GUEST) "Chưa liên kết tài khoản" else mail, photo, provider)
     }
 
     private fun publish(user: FirebaseUser): UserProfile = user.toProfile().also { _currentUser.value = it }
@@ -122,12 +124,17 @@ class FirebaseAuthRepository(
             val path = LocalAuthRepository.saveAvatarFile(appContext, LocalAuthRepository.GUEST_UID, jpegBytes)
             return@runCatching localFallback.guestProfile().copy(photoUrl = path).also { _currentUser.value = it }
         }
-        // Firebase Storage: avatars/{uid}.jpg
-        val ref = FirebaseStorage.getInstance().reference.child("avatars/${user.uid}.jpg")
-        ref.putBytes(jpegBytes).await()
-        val url = ref.downloadUrl.await().toString() + "&t=${System.currentTimeMillis()}"
-        user.updateProfile(userProfileChangeRequest { photoUri = url.toUri() }).await()
-        user.reload().await()
+        // Firebase Storage: avatars/{uid}.jpg. Nếu project chưa bật Storage hoặc mất mạng
+        // thì lưu ảnh trên máy để người dùng vẫn thấy ảnh mới.
+        val uploaded = runCatching {
+            val ref = FirebaseStorage.getInstance().reference.child("avatars/${user.uid}.jpg")
+            ref.putBytes(jpegBytes).await()
+            val url = ref.downloadUrl.await().toString() + "&t=${System.currentTimeMillis()}"
+            user.updateProfile(userProfileChangeRequest { photoUri = url.toUri() }).await()
+            user.reload().await()
+        }
+        if (uploaded.isSuccess) LocalAuthRepository.deleteAvatarFiles(appContext, user.uid)
+        else LocalAuthRepository.saveAvatarFile(appContext, user.uid, jpegBytes)
         publish(auth.currentUser ?: user)
     }
 

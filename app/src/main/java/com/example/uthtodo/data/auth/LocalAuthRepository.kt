@@ -135,5 +135,15 @@ class LocalAuthRepository(private val context: Context) : AuthRepository {
                 file.writeBytes(bytes)
                 Uri.fromFile(file).toString()
             }
+
+        /** Ảnh đại diện đang lưu trên máy của [uid], nếu có. */
+        fun findAvatarFile(context: Context, uid: String): String? =
+            File(context.filesDir, "avatars").listFiles { f -> f.name.startsWith("${uid}_") }
+                ?.maxByOrNull { it.lastModified() }
+                ?.let { Uri.fromFile(it).toString() }
+
+        fun deleteAvatarFiles(context: Context, uid: String) {
+            File(context.filesDir, "avatars").listFiles { f -> f.name.startsWith("${uid}_") }?.forEach { it.delete() }
+        }
     }
 }

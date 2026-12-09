@@ -1,5 +1,6 @@
 package com.example.uthtodo.ui.screens.list
 
+import com.example.uthtodo.util.TextSearch
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.uthtodo.data.task.TaskRepository
@@ -34,15 +35,16 @@ class TaskListViewModel(
         combine(taskRepository.tasks, query, filter, loading) { tasks, q, f, isLoading ->
             val visible = tasks
                 .filter { f == null || it.category == f }
-                .filter { q.isBlank() || it.title.contains(q.trim(), ignoreCase = true) || it.note.contains(q.trim(), ignoreCase = true) }
+                .filter { q.isBlank() || TextSearch.matches(it.title, q) || TextSearch.matches(it.note, q) }
             TaskListUiState(
                 loading = isLoading,
                 query = q,
                 filter = f,
-                // Việc cần làm: gấp lên trước, rồi tới hạn sớm hơn
+                // Việc cần làm: hạn sớm lên trước, cùng hạn thì việc gấp trước
                 pending = visible.filter { !it.isDone }.sortedWith(compareBy<Task> { it.dueAt }.thenByDescending { it.priority.weight }),
                 done = visible.filter { it.isDone }.sortedByDescending { it.dueAt },
-                pendingTotal = tasks.count { !it.isDone },
+                // Đếm theo nhóm đang lọc (không tính ô tìm kiếm)
+                pendingTotal = tasks.count { !it.isDone && (f == null || it.category == f) },
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TaskListUiState(filter = initialFilter))
 

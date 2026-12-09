@@ -1,6 +1,7 @@
 package com.example.uthtodo.domain
 
 import com.example.uthtodo.domain.model.AppNotification
+import com.example.uthtodo.domain.model.Category
 import com.example.uthtodo.domain.model.NotificationGenerator
 import com.example.uthtodo.domain.model.NotificationKind
 import com.example.uthtodo.domain.model.Task
@@ -41,6 +42,20 @@ class NotificationGeneratorTest {
     fun `tasks with reminders off do not create due soon`() {
         val list = NotificationGenerator.generate(listOf(Task(1, "A", date = today, time = LocalTime.of(16, 0), remind = false)), now)
         assertTrue(list.isEmpty())
+    }
+
+    @Test
+    fun `congrats in both categories on the same day have different keys`() {
+        val tasks = listOf(
+            Task(1, "Học 1", category = Category.STUDY, date = today, time = LocalTime.of(8, 0), isDone = true),
+            Task(2, "Học 2", category = Category.STUDY, date = today, time = LocalTime.of(9, 0), isDone = true),
+            Task(3, "Sống 1", category = Category.LIFE, date = today, time = LocalTime.of(8, 0), isDone = true),
+            Task(4, "Sống 2", category = Category.LIFE, date = today, time = LocalTime.of(9, 0), isDone = true),
+        )
+        val list = NotificationGenerator.generate(tasks, now)
+        assertEquals(2, list.size)
+        // Danh sách Compose dùng key làm khóa, trùng key sẽ làm app văng
+        assertEquals(list.size, list.map { it.key }.toSet().size)
     }
 
     @Test

@@ -38,7 +38,7 @@ sealed class AppNotification {
 
     class Congrats(private val doneCount: Int, private val categoryLabel: String, override val time: LocalDateTime) :
         AppNotification() {
-        override val key = "congrats_${time.toLocalDate()}_$doneCount"
+        override val key = "congrats_${categoryLabel}_${time.toLocalDate()}_$doneCount"
         override val title = "Làm tốt lắm!"
         override val message = "Bạn đã xong $doneCount việc ${categoryLabel.lowercase()} hôm nay."
         override val kind = NotificationKind.CONGRATS

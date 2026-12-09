@@ -63,6 +63,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.uthtodo.domain.model.AccentColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import com.example.uthtodo.domain.model.ThemeMode
 import com.example.uthtodo.ui.components.SectionLabel
 import com.example.uthtodo.ui.screens.profile.Avatar
@@ -136,9 +139,13 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenProfile: () -> Unit, onSi
                                     .clip(CircleShape)
                                     .background(Color(accent.argb))
                                     .border(if (selected) 3.dp else 0.dp, MaterialTheme.colorScheme.surface, CircleShape)
-                                    .clickable { viewModel.setAccent(accent) },
+                                    .clickable { viewModel.setAccent(accent) }
+                                    .semantics {
+                                        contentDescription = accent.label
+                                        this.selected = selected
+                                    },
                                 contentAlignment = Alignment.Center
-                            ) { if (selected) Icon(Icons.Rounded.Check, accent.label, tint = Color.White, modifier = Modifier.size(18.dp)) }
+                            ) { if (selected) Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
                         }
                     }
                 }
