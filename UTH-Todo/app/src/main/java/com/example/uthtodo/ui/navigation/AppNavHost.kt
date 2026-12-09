@@ -1,5 +1,6 @@
 package com.example.uthtodo.ui.navigation
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -14,6 +15,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.uthtodo.ui.components.PlaceholderScreen
+import com.example.uthtodo.ui.screens.onboarding.OnboardingScreen
+import com.example.uthtodo.ui.screens.splash.SplashScreen
+import com.example.uthtodo.ui.screens.splash.SplashViewModel
 
 @Composable
 fun AppNavHost(navController: NavHostController = rememberNavController()) {
@@ -22,6 +26,7 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
     val currentTab = MainTab.entries.firstOrNull { tab -> destination?.hasRoute(tab.route::class) == true }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (currentTab != null) {
                 UthBottomBar(
@@ -34,9 +39,25 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = Route.Home,
+            startDestination = Route.Splash,
             modifier = Modifier.fillMaxSize().padding(padding)
         ) {
+            composable<Route.Splash> {
+                SplashScreen(onFinished = { dest ->
+                    val target: Route = when (dest) {
+                        SplashViewModel.Destination.ONBOARDING -> Route.Onboarding
+                        SplashViewModel.Destination.LOGIN -> Route.Login
+                        SplashViewModel.Destination.HOME -> Route.Home
+                    }
+                    navController.navigate(target) { popUpTo(Route.Splash) { inclusive = true } }
+                })
+            }
+            composable<Route.Onboarding> {
+                OnboardingScreen(onFinished = {
+                    navController.navigate(Route.Home) { popUpTo(Route.Onboarding) { inclusive = true } }
+                })
+            }
+            composable<Route.Login> { PlaceholderScreen("Đăng nhập") }
             composable<Route.Home> { PlaceholderScreen("Trang chủ") }
             composable<Route.TaskList> { PlaceholderScreen("Danh sách") }
             composable<Route.Notifications> { PlaceholderScreen("Thông báo") }
