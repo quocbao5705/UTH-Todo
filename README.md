@@ -4,6 +4,8 @@
 Đây là đồ án giữa kỳ môn Lập trình di động, gom lại các bài tập về nhà trong học kỳ thành một app hoàn chỉnh.
 
 > Sinh viên thực hiện: **Huỳnh Quốc Bảo** – MSSV: **087205013569**
+>
+> Mã nguồn trên GitHub: https://github.com/quocbao5705/UTH-Todo
 
 | | | | |
 |---|---|---|---|
