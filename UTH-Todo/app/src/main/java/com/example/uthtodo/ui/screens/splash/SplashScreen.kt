@@ -35,7 +35,7 @@ import com.example.uthtodo.ui.theme.UthBlue
 fun SplashScreen(
     onFinished: (Destination) -> Unit,
     viewModel: SplashViewModel = viewModel(factory = appViewModelFactory {
-        SplashViewModel(it.settingsStore)
+        SplashViewModel(it.settingsStore) { it.authRepository.currentUser.value != null }
     }),
 ) {
     val destination by viewModel.destination.collectAsStateWithLifecycle()
