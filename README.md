@@ -141,4 +141,4 @@ Dữ liệu trên Firestore: `users/{uid}/tasks/{id}`. Ảnh đại diện trên
 ./gradlew testDebugUnitTest
 ```
 
-25 unit test cho `Task`, `TaskStats`, `NotificationGenerator`, OTP, kiểm tra email/mật khẩu và chuyển đổi JSON của API (`app/src/test`).
+27 unit test cho `Task`, `TaskStats`, `NotificationGenerator`, tìm kiếm không dấu, OTP, kiểm tra email/mật khẩu và chuyển đổi JSON của API (`app/src/test`).
