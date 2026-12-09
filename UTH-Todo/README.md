@@ -3,7 +3,7 @@
 Ứng dụng quản lý công việc cho sinh viên UTH, chia việc thành hai nhóm **Học tập** và **Cuộc sống**.
 Đây là đồ án giữa kỳ môn Lập trình di động, gom lại các bài tập về nhà trong học kỳ thành một app hoàn chỉnh.
 
-> Sinh viên thực hiện: _(điền họ tên, MSSV, lớp)_
+> Sinh viên thực hiện: **Huỳnh Quốc Bảo** – MSSV: **087205013569**
 
 | | | | |
 |---|---|---|---|
