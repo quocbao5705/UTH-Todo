@@ -1,6 +1,7 @@
 package com.example.uthtodo.ui.screens.profile
 
 import android.Manifest
+import com.example.uthtodo.ui.theme.softBackground
 import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -243,7 +244,7 @@ private fun ProviderBadge(user: UserProfile?) {
         null -> return
     }
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(SuccessSoft).padding(horizontal = 10.dp, vertical = 4.dp),
+        Modifier.clip(RoundedCornerShape(50)).background(softBackground(SuccessColor, SuccessSoft)).padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Outlined.CheckCircle, null, tint = SuccessColor, modifier = Modifier.size(14.dp))

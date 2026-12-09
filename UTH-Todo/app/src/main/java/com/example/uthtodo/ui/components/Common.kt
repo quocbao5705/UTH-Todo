@@ -1,6 +1,7 @@
 package com.example.uthtodo.ui.components
 
 import androidx.compose.foundation.Canvas
+import com.example.uthtodo.ui.theme.softBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -134,7 +135,7 @@ fun CategoryTag(category: Category, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelSmall,
         modifier = modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(bg)
+            .background(softBackground(fg, bg))
             .padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }
@@ -153,7 +154,7 @@ fun Pill(text: String, fg: Color, bg: Color, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelSmall,
         modifier = modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(bg)
+            .background(softBackground(fg, bg))
             .padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }

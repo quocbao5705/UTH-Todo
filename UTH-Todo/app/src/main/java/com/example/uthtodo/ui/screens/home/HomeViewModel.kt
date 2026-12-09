@@ -23,6 +23,7 @@ data class HomeUiState(
     val motivation: String = "",
     val unreadNotifications: Int = 0,
     val notice: String? = null,
+    val greeting: String = "Chào",
 )
 
 /** MVVM: ViewModel của Trang chủ, gom dữ liệu từ Repository thành 1 trạng thái cho giao diện. */
@@ -30,6 +31,9 @@ class HomeViewModel(
     private val taskRepository: TaskRepository,
     authRepository: AuthRepository,
     unreadCount: Flow<Int> = flowOf(0),
+    /** Từ Firebase Remote Config: có giá trị thì thay câu động viên mặc định. */
+    motivationOverride: Flow<String?> = flowOf(null),
+    greeting: Flow<String> = flowOf("Chào"),
     private val motivationFor: (Float) -> String = ::defaultMotivation,
 ) : ViewModel() {
 
@@ -41,6 +45,8 @@ class HomeViewModel(
     ) { tasks, user, unread, isLoading, msg ->
         val stats = TaskStats(tasks)
         HomeUiState(isLoading, user, stats, motivationFor(stats.todayProgress), unread, msg)
+    }.combine(combine(motivationOverride, greeting, ::Pair)) { s, (override, hello) ->
+        s.copy(motivation = override ?: s.motivation, greeting = hello)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     init {

@@ -1,6 +1,7 @@
 package com.example.uthtodo.ui.screens.home
 
 import android.widget.Toast
+import com.example.uthtodo.ui.theme.softBackground
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -87,7 +88,7 @@ fun HomeScreen(
                 Column(Modifier.weight(1f).clickable(onClick = onOpenProfile)) {
                     Text(DateFormats.header(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
-                        "Chào ${state.user?.displayName?.takeIf { it.isNotBlank() } ?: "bạn"}!",
+                        "${state.greeting} ${state.user?.displayName?.takeIf { it.isNotBlank() } ?: "bạn"}!",
                         style = MaterialTheme.typography.titleLarge
                     )
                 }
@@ -171,7 +172,7 @@ private fun CategoryCard(
 ) {
     Surface(onClick = onClick, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, modifier = modifier) {
         Column(Modifier.padding(14.dp)) {
-            Box(Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(bg), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)).background(softBackground(fg, bg)), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = fg, modifier = Modifier.size(18.dp))
             }
             Spacer(Modifier.height(12.dp))

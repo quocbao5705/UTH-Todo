@@ -8,7 +8,9 @@ import com.example.uthtodo.data.auth.OtpService
 import com.example.uthtodo.data.firebase.AppAnalytics
 import com.example.uthtodo.data.firebase.FirebaseAppAnalytics
 import com.example.uthtodo.data.firebase.FirebaseSetup
+import com.example.uthtodo.data.firebase.FirebaseRemoteConfigRepository
 import com.example.uthtodo.data.firebase.FirestoreTaskStore
+import com.example.uthtodo.data.firebase.RemoteConfigRepository
 import com.example.uthtodo.data.local.SettingsStore
 import com.example.uthtodo.data.notification.NotificationRepository
 import com.example.uthtodo.data.notification.ReminderScheduler
@@ -60,4 +62,14 @@ class AppContainer(context: Context) {
     )
 
     val notificationRepository = NotificationRepository(taskRepository, settingsStore, appScope)
+
+    val remoteConfig: RemoteConfigRepository =
+        if (firebaseEnabled) FirebaseRemoteConfigRepository(appScope) else RemoteConfigRepository.Default
+
+    /** Đăng xuất: hủy lịch nhắc của người cũ rồi mới đăng xuất. */
+    suspend fun signOut() {
+        reminderScheduler.cancelAll()
+        analytics.logEvent("logout")
+        authRepository.signOut()
+    }
 }

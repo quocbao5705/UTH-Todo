@@ -23,7 +23,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.uthtodo.domain.model.Category
 import com.example.uthtodo.ui.appViewModelFactory
-import com.example.uthtodo.ui.components.PlaceholderScreen
 import com.example.uthtodo.ui.screens.auth.ForgotConfirmScreen
 import com.example.uthtodo.ui.screens.auth.ForgotEmailScreen
 import com.example.uthtodo.ui.screens.auth.ForgotNewPasswordScreen
@@ -44,6 +43,9 @@ import com.example.uthtodo.ui.screens.onboarding.OnboardingScreen
 import com.example.uthtodo.ui.screens.permissions.PermissionsScreen
 import com.example.uthtodo.ui.screens.profile.ProfileScreen
 import com.example.uthtodo.ui.screens.profile.ProfileViewModel
+import com.example.uthtodo.data.notification.DailySummaryScheduler
+import com.example.uthtodo.ui.screens.settings.SettingsScreen
+import com.example.uthtodo.ui.screens.settings.SettingsViewModel
 import com.example.uthtodo.ui.screens.splash.SplashScreen
 import com.example.uthtodo.ui.screens.splash.SplashViewModel
 
@@ -174,7 +176,7 @@ private fun NavGraphBuilder.authGraph(navController: NavHostController) {
     }
     composable<Route.Profile> {
         val vm: ProfileViewModel = viewModel(factory = appViewModelFactory { c ->
-            ProfileViewModel(c.authRepository, c.taskRepository.tasks)
+            ProfileViewModel(c.authRepository, c.taskRepository.tasks, onSignedOut = { c.reminderScheduler.cancelAll() })
         })
         ProfileScreen(
             viewModel = vm,
@@ -191,7 +193,10 @@ private fun NavGraphBuilder.mainGraph(navController: NavHostController) {
 
     composable<Route.Home> {
         val vm: HomeViewModel = viewModel(factory = appViewModelFactory { c ->
-            HomeViewModel(c.taskRepository, c.authRepository, c.notificationRepository.unreadCount)
+            HomeViewModel(
+                c.taskRepository, c.authRepository, c.notificationRepository.unreadCount,
+                c.remoteConfig.motivation, c.remoteConfig.greeting,
+            )
         })
         HomeScreen(
             viewModel = vm,
@@ -223,7 +228,25 @@ private fun NavGraphBuilder.mainGraph(navController: NavHostController) {
             onOpenSettings = { navController.navigateToTab(MainTab.SETTINGS) },
         )
     }
-    composable<Route.Settings> { PlaceholderScreen("Cài đặt") }
+    composable<Route.Settings> {
+        val appContext = LocalContext.current.applicationContext
+        val vm: SettingsViewModel = viewModel(factory = appViewModelFactory { c ->
+            SettingsViewModel(
+                settingsStore = c.settingsStore,
+                user = c.authRepository.currentUser,
+                taskRepository = c.taskRepository,
+                isCloud = c.firebaseEnabled,
+                analytics = c.analytics,
+                onDailySummaryChanged = { DailySummaryScheduler.setEnabled(appContext, it) },
+                signOutAction = { c.signOut() },
+            )
+        })
+        SettingsScreen(
+            viewModel = vm,
+            onOpenProfile = { navController.navigate(Route.Profile) },
+            onSignedOut = { navController.navigate(Route.Login) { popUpTo(0) { inclusive = true } } },
+        )
+    }
 
     composable<Route.TaskDetail> { entry ->
         val args = entry.toRoute<Route.TaskDetail>()

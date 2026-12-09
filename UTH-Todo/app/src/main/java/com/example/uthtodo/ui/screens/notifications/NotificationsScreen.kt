@@ -1,6 +1,7 @@
 package com.example.uthtodo.ui.screens.notifications
 
 import androidx.compose.foundation.background
+import com.example.uthtodo.ui.theme.softBackground
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -136,7 +137,7 @@ private fun NotificationCard(item: NotificationItem, onClick: () -> Unit, onDism
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(Modifier.padding(start = 14.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.Top) {
-            Box(Modifier.size(38.dp).background(bg, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(38.dp).background(softBackground(fg, bg), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = fg, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(12.dp))
