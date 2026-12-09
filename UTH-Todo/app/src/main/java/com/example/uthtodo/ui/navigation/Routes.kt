@@ -23,7 +23,8 @@ sealed interface Route {
 
     // 4 tab chính
     @Serializable data object Home : Route
-    @Serializable data object TaskList : Route
+    /** [category] = "study" / "life" để mở sẵn bộ lọc, null = tất cả. */
+    @Serializable data class TaskList(val category: String? = null) : Route
     @Serializable data object Notifications : Route
     @Serializable data object Settings : Route
 

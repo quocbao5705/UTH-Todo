@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 
 enum class MainTab(val label: String, val icon: ImageVector, val route: Route) {
     HOME("Trang chủ", Icons.Outlined.Home, Route.Home),
-    LIST("Danh sách", Icons.AutoMirrored.Outlined.FormatListBulleted, Route.TaskList),
+    LIST("Danh sách", Icons.AutoMirrored.Outlined.FormatListBulleted, Route.TaskList()),
     NOTIFICATIONS("Thông báo", Icons.Outlined.Notifications, Route.Notifications),
     SETTINGS("Cài đặt", Icons.Outlined.Tune, Route.Settings),
 }

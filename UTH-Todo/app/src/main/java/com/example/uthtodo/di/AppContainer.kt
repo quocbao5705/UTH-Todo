@@ -8,7 +8,17 @@ import com.example.uthtodo.data.auth.OtpService
 import com.example.uthtodo.data.firebase.AppAnalytics
 import com.example.uthtodo.data.firebase.FirebaseAppAnalytics
 import com.example.uthtodo.data.firebase.FirebaseSetup
+import com.example.uthtodo.data.firebase.FirestoreTaskStore
 import com.example.uthtodo.data.local.SettingsStore
+import com.example.uthtodo.data.remote.ApiClient
+import com.example.uthtodo.data.task.DefaultTaskRepository
+import com.example.uthtodo.data.task.LocalTaskStore
+import com.example.uthtodo.data.task.TaskRepository
+import com.example.uthtodo.data.task.TaskStore
+import com.example.uthtodo.domain.model.UserProfile
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /**
  * Nơi tạo và giữ các đối tượng dùng chung trong app (Dependency Injection thủ công).
@@ -16,6 +26,9 @@ import com.example.uthtodo.data.local.SettingsStore
  */
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
+
+    /** Coroutine sống cùng app, dùng cho việc chạy nền (gọi API, lưu dữ liệu). */
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** true khi app được build kèm google-services.json. */
     val firebaseEnabled: Boolean = FirebaseSetup.isEnabled(appContext)
@@ -27,4 +40,16 @@ class AppContainer(context: Context) {
     private val localAuth = LocalAuthRepository(appContext)
     val authRepository: AuthRepository =
         if (firebaseEnabled) FirebaseAuthRepository(appContext, localAuth) else localAuth
+
+    /** Mỗi người dùng một nơi lưu riêng: Firestore nếu có Firebase, ngược lại là file trên máy. */
+    private fun createStore(user: UserProfile): TaskStore =
+        if (firebaseEnabled && !user.uid.startsWith("local_")) FirestoreTaskStore(user.uid)
+        else LocalTaskStore(appContext, user.uid)
+
+    val taskRepository: TaskRepository = DefaultTaskRepository(
+        api = ApiClient.create(),
+        authRepository = authRepository,
+        storeFactory = ::createStore,
+        appScope = appScope,
+    )
 }

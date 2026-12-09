@@ -7,16 +7,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavGraphBuilder
 import androidx.navigation.toRoute
+import com.example.uthtodo.domain.model.Category
 import com.example.uthtodo.ui.appViewModelFactory
 import com.example.uthtodo.ui.components.PlaceholderScreen
 import com.example.uthtodo.ui.screens.auth.ForgotConfirmScreen
@@ -25,9 +26,17 @@ import com.example.uthtodo.ui.screens.auth.ForgotNewPasswordScreen
 import com.example.uthtodo.ui.screens.auth.ForgotOtpScreen
 import com.example.uthtodo.ui.screens.auth.LoginScreen
 import com.example.uthtodo.ui.screens.auth.RegisterScreen
+import com.example.uthtodo.ui.screens.detail.TaskDetailScreen
+import com.example.uthtodo.ui.screens.detail.TaskDetailViewModel
+import com.example.uthtodo.ui.screens.edit.TaskEditScreen
+import com.example.uthtodo.ui.screens.edit.TaskEditViewModel
+import com.example.uthtodo.ui.screens.home.HomeScreen
+import com.example.uthtodo.ui.screens.home.HomeViewModel
+import com.example.uthtodo.ui.screens.list.TaskListScreen
+import com.example.uthtodo.ui.screens.list.TaskListViewModel
+import com.example.uthtodo.ui.screens.onboarding.OnboardingScreen
 import com.example.uthtodo.ui.screens.profile.ProfileScreen
 import com.example.uthtodo.ui.screens.profile.ProfileViewModel
-import com.example.uthtodo.ui.screens.onboarding.OnboardingScreen
 import com.example.uthtodo.ui.screens.splash.SplashScreen
 import com.example.uthtodo.ui.screens.splash.SplashViewModel
 
@@ -54,27 +63,9 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             startDestination = Route.Splash,
             modifier = Modifier.fillMaxSize().padding(padding)
         ) {
-            composable<Route.Splash> {
-                SplashScreen(onFinished = { dest ->
-                    val target: Route = when (dest) {
-                        SplashViewModel.Destination.ONBOARDING -> Route.Onboarding
-                        SplashViewModel.Destination.LOGIN -> Route.Login
-                        SplashViewModel.Destination.HOME -> Route.Home
-                    }
-                    navController.navigate(target) { popUpTo(Route.Splash) { inclusive = true } }
-                })
-            }
-            composable<Route.Onboarding> {
-                OnboardingScreen(onFinished = {
-                    navController.navigate(Route.Login) { popUpTo(Route.Onboarding) { inclusive = true } }
-                })
-            }
+            startGraph(navController)
             authGraph(navController)
-            composable<Route.Home> { PlaceholderScreen("Trang chủ") }
-            composable<Route.TaskList> { PlaceholderScreen("Danh sách") }
-            composable<Route.Notifications> { PlaceholderScreen("Thông báo") }
-            composable<Route.Settings> { PlaceholderScreen("Cài đặt") }
-            composable<Route.TaskEdit> { PlaceholderScreen("Thêm việc") }
+            mainGraph(navController)
         }
     }
 }
@@ -85,6 +76,25 @@ fun NavHostController.navigateToTab(tab: MainTab) {
         popUpTo(graph.findStartDestination().id) { saveState = true }
         launchSingleTop = true
         restoreState = true
+    }
+}
+
+/** Splash -> Onboarding -> Đăng nhập. */
+private fun NavGraphBuilder.startGraph(navController: NavHostController) {
+    composable<Route.Splash> {
+        SplashScreen(onFinished = { dest ->
+            val target: Route = when (dest) {
+                SplashViewModel.Destination.ONBOARDING -> Route.Onboarding
+                SplashViewModel.Destination.LOGIN -> Route.Login
+                SplashViewModel.Destination.HOME -> Route.Home
+            }
+            navController.navigate(target) { popUpTo(Route.Splash) { inclusive = true } }
+        })
+    }
+    composable<Route.Onboarding> {
+        OnboardingScreen(onFinished = {
+            navController.navigate(Route.Login) { popUpTo(Route.Onboarding) { inclusive = true } }
+        })
     }
 }
 
@@ -133,11 +143,74 @@ private fun NavGraphBuilder.authGraph(navController: NavHostController) {
         )
     }
     composable<Route.Profile> {
-        val vm: ProfileViewModel = viewModel(factory = appViewModelFactory { c -> ProfileViewModel(c.authRepository) })
+        val vm: ProfileViewModel = viewModel(factory = appViewModelFactory { c ->
+            ProfileViewModel(c.authRepository, c.taskRepository.tasks)
+        })
         ProfileScreen(
             viewModel = vm,
             onBack = { navController.popBackStack() },
             onSignedOut = { navController.navigate(Route.Login) { popUpTo(0) { inclusive = true } } },
         )
+    }
+}
+
+/** 4 tab chính + Chi tiết + Thêm/Sửa. */
+private fun NavGraphBuilder.mainGraph(navController: NavHostController) {
+    val openTask: (Int) -> Unit = { id -> navController.navigate(Route.TaskDetail(id)) }
+    val addTask: () -> Unit = { navController.navigate(Route.TaskEdit()) }
+
+    composable<Route.Home> {
+        val vm: HomeViewModel = viewModel(factory = appViewModelFactory { c ->
+            HomeViewModel(c.taskRepository, c.authRepository)
+        })
+        HomeScreen(
+            viewModel = vm,
+            onOpenProfile = { navController.navigate(Route.Profile) },
+            onOpenNotifications = { navController.navigateToTab(MainTab.NOTIFICATIONS) },
+            onOpenTask = openTask,
+            onOpenList = { category ->
+                navController.navigate(Route.TaskList(category?.apiValue)) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = false }
+                    launchSingleTop = true
+                }
+            },
+            onAddTask = addTask,
+        )
+    }
+    composable<Route.TaskList> { entry ->
+        val args = entry.toRoute<Route.TaskList>()
+        val vm: TaskListViewModel = viewModel(factory = appViewModelFactory { c ->
+            TaskListViewModel(c.taskRepository, args.category?.let(Category::fromApi))
+        })
+        TaskListScreen(viewModel = vm, onOpenTask = openTask, onAddTask = addTask)
+    }
+    composable<Route.Notifications> { PlaceholderScreen("Thông báo") }
+    composable<Route.Settings> { PlaceholderScreen("Cài đặt") }
+
+    composable<Route.TaskDetail> { entry ->
+        val args = entry.toRoute<Route.TaskDetail>()
+        val vm: TaskDetailViewModel = viewModel(factory = appViewModelFactory { c ->
+            TaskDetailViewModel(args.taskId, c.taskRepository)
+        })
+        val previous = navController.previousBackStackEntry?.destination
+        val backLabel = when {
+            previous?.hasRoute(Route.Home::class) == true -> "Trang chủ"
+            previous?.hasRoute(Route.TaskList::class) == true -> "Danh sách"
+            previous?.hasRoute(Route.Notifications::class) == true -> "Thông báo"
+            else -> "Quay lại"
+        }
+        TaskDetailScreen(
+            viewModel = vm,
+            backLabel = backLabel,
+            onBack = { navController.popBackStack() },
+            onEdit = { id -> navController.navigate(Route.TaskEdit(id)) },
+        )
+    }
+    composable<Route.TaskEdit> { entry ->
+        val args = entry.toRoute<Route.TaskEdit>()
+        val vm: TaskEditViewModel = viewModel(factory = appViewModelFactory { c ->
+            TaskEditViewModel(args.taskId, c.taskRepository, c.analytics)
+        })
+        TaskEditScreen(viewModel = vm, onClose = { navController.popBackStack() })
     }
 }
